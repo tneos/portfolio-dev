@@ -1,38 +1,156 @@
-# Welcome to React Router!
+# Developer Portfolio
 
-A modern, production-ready template for building full-stack React applications using React Router.
+A personal portfolio site for a software developer. It showcases projects and blog posts. The frontend is built with **React Router in framework mode** and uses **server-side rendering (SSR)**. Content is managed in **Strapi**, a headless CMS.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+## Tech Stack
+
+| Layer           | Technology                                                                   |
+| --------------- | ---------------------------------------------------------------------------- |
+| Framework       | [React Router](https://reactrouter.com/) (framework mode, SSR enabled)       |
+| UI              | [React](https://react.dev/)                                                  |
+| Language        | [TypeScript](https://www.typescriptlang.org/)                                |
+| Styling         | [Tailwind CSS](https://tailwindcss.com/)                                     |
+| Content (CMS)   | [Strapi](https://strapi.io/) (headless CMS, REST API)                        |
+| Build tool      | [Vite](https://vite.dev/)                                                    |
 
 ## Features
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+- 🚀 **Server-side rendering**: pages are rendered on the server for fast first loads and good SEO
+- 🗂️ **Projects showcase**: a list of portfolio projects with a detail page for each
+- 📝 **Blog**: posts written and managed in Strapi
+- 🔄 **Route loaders**: data is fetched from Strapi on the server before a page renders
+- 🔒 **Type-safe routes**: React Router generates route types for TypeScript
+- 🎨 **Responsive design** built with Tailwind CSS utility classes
+
+## Project Structure
+
+```
+portfolio-dev/
+├── app/
+│   ├── routes/            # Route modules (pages)
+│   │   └── home.tsx       # Home page
+│   ├── app.css            # Tailwind CSS entry point
+│   ├── root.tsx           # Root layout, <html> shell, error boundary
+│   └── routes.ts          # Route configuration
+├── public/                # Static assets (favicon, images)
+├── react-router.config.ts # React Router config (ssr: true)
+├── vite.config.ts         # Vite + Tailwind + React Router plugins
+├── tsconfig.json
+└── Dockerfile
+```
+
+New pages are added as route modules in `app/routes/` and registered in `app/routes.ts`. Planned routes:
+
+| Route              | Purpose                    |
+| ------------------ | -------------------------- |
+| `/`                | Home / introduction        |
+| `/projects`        | All projects               |
+| `/projects/:id`    | Single project details     |
+| `/blog`            | All blog posts             |
+| `/blog/:slug`      | Single blog post           |
+| `/about`           | About me                   |
+| `/contact`         | Contact information / form |
 
 ## Getting Started
 
-### Installation
+### Prerequisites
 
-Install the dependencies:
+- [Node.js](https://nodejs.org/) 20 or later
+- npm
+- A running Strapi instance (local or hosted). See [Content Management with Strapi](#content-management-with-strapi).
+
+### Installation
 
 ```bash
 npm install
 ```
 
+### Environment Variables
+
+Create a `.env` file in the project root:
+
+```env
+VITE_API_URL=http://localhost:1337/api
+VITE_STRAPI_URL=http://localhost:1337
+```
+
+- `VITE_API_URL`: base URL of the Strapi REST API
+- `VITE_STRAPI_URL`: base URL of the Strapi server, used to build image/media URLs
+
+> Don't commit `.env`. Any API tokens belong there and must stay out of version control.
+
 ### Development
 
-Start the development server with HMR:
+Start the development server with Hot Module Replacement:
 
 ```bash
 npm run dev
 ```
 
-Your application will be available at `http://localhost:5173`.
+The app runs at `http://localhost:5173`.
+
+### Type Checking
+
+Generate route types and run the TypeScript compiler:
+
+```bash
+npm run typecheck
+```
+
+## Content Management with Strapi
+
+All project and blog content comes from Strapi. Strapi runs as a separate backend. By default it serves its admin panel at `http://localhost:1337/admin` and its REST API at `http://localhost:1337/api`.
+
+### Content Types
+
+Create these collection types in the Strapi admin panel:
+
+**Project**
+
+| Field         | Type                |
+| ------------- | ------------------- |
+| `title`       | Text                |
+| `description` | Rich text           |
+| `image`       | Media (single)      |
+| `url`         | Text                |
+| `date`        | Date                |
+| `category`    | Text / Enumeration  |
+| `featured`    | Boolean             |
+
+**Post**
+
+| Field     | Type                |
+| --------- | ------------------- |
+| `title`   | Text                |
+| `slug`    | UID (from `title`)  |
+| `excerpt` | Text                |
+| `body`    | Rich text (Markdown) |
+| `image`   | Media (single)      |
+| `date`    | Date                |
+
+Under **Settings → Users & Permissions → Roles → Public**, allow `find` and `findOne` for both types so the site can read them.
+
+### Fetching Content
+
+Data is loaded on the server in route `loader` functions, so pages arrive fully rendered:
+
+```tsx
+// app/routes/projects/index.tsx
+import type { Route } from "./+types/index";
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const res = await fetch(
+    `${import.meta.env.VITE_API_URL}/projects?populate=*`
+  );
+  const json = await res.json();
+  return { projects: json.data };
+}
+
+export default function ProjectsPage({ loaderData }: Route.ComponentProps) {
+  const { projects } = loaderData;
+  // render projects...
+}
+```
 
 ## Building for Production
 
@@ -42,46 +160,42 @@ Create a production build:
 npm run build
 ```
 
-## Deployment
-
-### Docker Deployment
-
-To build and run using Docker:
+Run the production server:
 
 ```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
+npm run start
 ```
 
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
+The build output looks like this:
 
 ```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
+build/
+├── client/    # Static assets
+└── server/    # Server-side code
 ```
 
-## Styling
+## Deployment
 
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
+### Docker
 
----
+```bash
+docker build -t portfolio-dev .
+docker run -p 3000:3000 portfolio-dev
+```
 
-Built with ❤️ using React Router.
+The container runs on any platform that supports Docker, such as AWS ECS, Google Cloud Run, Fly.io, Railway or DigitalOcean App Platform.
+
+### Node Server
+
+Deploy `package.json`, `package-lock.json` and the `build/` folder to any Node.js host, then run `npm run start`.
+
+Deploy the frontend and the Strapi backend separately, and set the environment variables on the frontend host so they point to the production Strapi URL.
+
+## Scripts
+
+| Command             | Description                              |
+| ------------------- | ---------------------------------------- |
+| `npm run dev`       | Start the development server with HMR    |
+| `npm run build`     | Create a production build                |
+| `npm run start`     | Serve the production build               |
+| `npm run typecheck` | Generate route types and run `tsc`       |
