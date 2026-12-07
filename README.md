@@ -27,8 +27,17 @@ A personal portfolio site for a software developer. It showcases projects and bl
 ```
 portfolio-dev/
 ├── app/
-│   ├── routes/            # Route modules (pages)
-│   │   └── home.tsx       # Home page
+│   ├── routes/            # Route modules (pages), one folder per page
+│   │   ├── home/
+│   │   │   └── index.tsx  # Home page (/)
+│   │   ├── about/
+│   │   │   └── index.tsx  # About page (/about)
+│   │   ├── contact/
+│   │   │   └── index.tsx  # Contact page (/contact)
+│   │   ├── projects/
+│   │   │   └── index.tsx  # Projects list (/projects)
+│   │   └── blog/
+│   │       └── index.tsx  # Blog list (/blog)
 │   ├── app.css            # Tailwind CSS entry point
 │   ├── root.tsx           # Root layout, <html> shell, error boundary
 │   └── routes.ts          # Route configuration
@@ -39,17 +48,35 @@ portfolio-dev/
 └── Dockerfile
 ```
 
-New pages are added as route modules in `app/routes/` and registered in `app/routes.ts`. Planned routes:
+## Routes
 
-| Route              | Purpose                    |
-| ------------------ | -------------------------- |
-| `/`                | Home / introduction        |
-| `/projects`        | All projects               |
-| `/projects/:id`    | Single project details     |
-| `/blog`            | All blog posts             |
-| `/blog/:slug`      | Single blog post           |
-| `/about`           | About me                   |
-| `/contact`         | Contact information / form |
+Each page lives in its own folder under `app/routes/` with an `index.tsx` route module. Every route is registered in `app/routes.ts`:
+
+```ts
+import {type RouteConfig, index, route} from "@react-router/dev/routes";
+
+export default [
+  index("routes/home/index.tsx"),
+  route("about", "routes/about/index.tsx"),
+  route("contact", "routes/contact/index.tsx"),
+  route("projects", "routes/projects/index.tsx"),
+  route("blog", "routes/blog/index.tsx"),
+] satisfies RouteConfig;
+```
+
+| Route           | File                            | Purpose                    | Status      |
+| --------------- | ------------------------------- | -------------------------- | ----------- |
+| `/`             | `app/routes/home/index.tsx`     | Home / introduction        | ✅ Created  |
+| `/about`        | `app/routes/about/index.tsx`    | About me                   | ✅ Created  |
+| `/contact`      | `app/routes/contact/index.tsx`  | Contact information / form | ✅ Created  |
+| `/projects`     | `app/routes/projects/index.tsx` | All projects               | ✅ Created  |
+| `/blog`         | `app/routes/blog/index.tsx`     | All blog posts             | ✅ Created  |
+| `/projects/:id` | —                               | Single project details     | 🕒 Planned  |
+| `/blog/:slug`   | —                               | Single blog post           | 🕒 Planned  |
+
+Page titles and descriptions are set with each route's `meta` export. A default `meta` in `app/root.tsx` is used when a route doesn't define its own.
+
+To add a page, create `app/routes/<name>/index.tsx` with a default-exported component, then register it in `app/routes.ts` with `route("<path>", "routes/<name>/index.tsx")`.
 
 ## Getting Started
 
