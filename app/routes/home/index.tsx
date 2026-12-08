@@ -8,9 +8,10 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Home() {
+  console.log("Home page");
   return (
     <section>
-      <h2 className="text-3xl font-bold text-white mb-8 text-center">Welcome to My Portfolio</h2>
+      <h2 className="text-3xl font-bold text-black mb-8 text-center">Welcome to My Portfolio</h2>
     </section>
   );
 }
