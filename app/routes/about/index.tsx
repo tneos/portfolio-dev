@@ -1,7 +1,7 @@
 const AboutPage = () => {
   return (
     <section>
-      <h2 className="text-3xl font-bold text-dark mb-2">Hey I'm Thomas 👋</h2>
+      <h2 className="text-3xl font-bold text-center text-dark mb-2">Hey I'm Thomas 👋</h2>
     </section>
   );
 };
