@@ -5,4 +5,7 @@ import devtoolsJson from "vite-plugin-devtools-json";
 
 export default defineConfig({
   plugins: [tailwindcss(), reactRouter(), devtoolsJson()],
+  resolve: {
+    tsconfigPaths: true,
+  },
 });
