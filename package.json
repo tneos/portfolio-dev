@@ -12,6 +12,7 @@
   "dependencies": {
     "@react-router/node": "^8.5.3",
     "@react-router/serve": "^8.5.3",
+    "framer-motion": "^15.0.3",
     "isbot": "^5.1.36",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
